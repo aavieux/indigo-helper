@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="icons/logo.png" alt="Indigo Fashion" width="160">
+</p>
+
 # Indigo's Dashboard
 
 A Chrome extension that adds a **Download merged** button to an order in the Indigo admin. It puts
