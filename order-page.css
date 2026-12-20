@@ -1,0 +1,21 @@
+/* The blue of the logo. !important, because Magento styles its header buttons more specifically. */
+.indigo-merge {
+  border-color: #131543 !important;
+  background: #131543 !important;
+  color: #fff !important;
+  margin-left: 3px !important; /* closer to Shipping Label than Magento's usual 13px */
+  white-space: nowrap;
+}
+.indigo-merge:hover:not(:disabled), .indigo-merge:focus:not(:disabled) {
+  border-color: #2a2a66 !important;
+  background: #2a2a66 !important;
+}
+.indigo-merge:disabled { opacity: .6; cursor: default; }
+
+.indigo-merge-note { margin: 0 30px 20px; color: #131543; text-align: right; }
+.indigo-merge-note:empty { display: none; }
+.indigo-merge-note.failed { color: #a3262a; }
+
+@media print {
+  .indigo-merge, .indigo-merge-note { display: none !important; }
+}

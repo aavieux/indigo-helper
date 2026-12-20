@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Indigo's Dashboard",
+  "version": "1.0.0",
+  "description": "Puts an order's receipt and its Speedy label on one sheet, from a button on the order page.",
+  "minimum_chrome_version": "116",
+  "permissions": ["tabs", "scripting", "downloads", "webRequest", "debugger", "offscreen"],
+  "host_permissions": ["https://indigo.bg/*", "https://*.indigo.bg/*"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "content_scripts": [
+    {
+      "matches": ["https://*.indigo.bg/indadm/sales/order/view/*"],
+      "js": ["order-page.js"],
+      "css": ["order-page.css"]
+    }
+  ],
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  }
+}

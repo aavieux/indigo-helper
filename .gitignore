@@ -1,0 +1,24 @@
+# Order documents contain customer details
+*.pdf
+Indigo Downloads/
+
+# Packed extension and its private signing key
+*.crx
+*.pem
+*.zip
+
+# Secrets and local settings
+.env
+.env.*
+.claude/
+.vscode/
+.idea/
+
+# Tools and logs
+node_modules/
+*.log
+
+# Windows and macOS
+Thumbs.db
+desktop.ini
+.DS_Store
