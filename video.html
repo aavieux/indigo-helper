@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8">
+  <title>Видео на продукт</title>
+  <link rel="icon" href="icons/48.png">
+  <link rel="stylesheet" href="video.css">
+</head>
+<body class="page">
+  <header>
+    <img src="icons/logo.png" alt="Indigo Fashion" width="40" height="40">
+    <div class="title">
+      <h1 id="name"></h1>
+      <p id="sku" class="hint"></p>
+    </div>
+    <a href="settings.html#about" target="_blank">За разширението</a>
+    <a href="settings.html#video" target="_blank">Настройки</a>
+  </header>
+
+  <main class="video-page">
+    <section class="side">
+      <figure>
+        <figcaption>Снимка</figcaption>
+        <img id="photo" alt="">
+        <p id="photo-note" class="hint"></p>
+      </figure>
+      <figure>
+        <figcaption>Видео</figcaption>
+        <div id="stage" class="stage"><p id="stage-note" class="hint">Още няма видео.</p></div>
+        <video id="video" controls loop muted playsinline hidden></video>
+        <input id="file" type="file" accept="video/mp4,video/webm,video/quicktime" hidden>
+      </figure>
+    </section>
+
+    <section class="panel">
+      <div class="prompt-head">
+        <h2 id="prompt-title">Промпт</h2>
+        <label class="toggle">
+          <input id="use-master" type="checkbox" role="switch" checked>
+          <span class="track" aria-hidden="true"></span>
+          <span>Основен промпт</span>
+        </label>
+      </div>
+      <textarea id="prompt" rows="8" aria-labelledby="prompt-title" placeholder="Напишете промпт само за това видео…"></textarea>
+      <p class="hint" id="prompt-hint"></p>
+      <div class="saved-prompts">
+        <div class="row">
+          <select id="saved-list" aria-label="Запазени промптове"><option value="">Зареди запазен промпт…</option></select>
+          <button id="delete-prompt" type="button" class="small" disabled>Изтрий</button>
+        </div>
+        <div class="row" id="save-row" hidden>
+          <input id="prompt-name" type="text" maxlength="80" placeholder="Име, например „Рокли – бавно завъртане“" aria-label="Име на промпта">
+          <button id="save-prompt" type="button">Запази промпта</button>
+        </div>
+      </div>
+
+      <div id="api-options" class="grid" hidden>
+        <label>Формат <select id="ratio"></select></label>
+        <label>Секунди <input id="seconds" type="number" step="1"></label>
+        <label>Качество <select id="resolution"></select></label>
+      </div>
+      <p id="model-name" class="hint" hidden></p>
+      <p id="cost" class="cost" hidden></p>
+
+      <div class="row">
+        <button id="generate" class="primary" type="button">Отвори в AI Studio</button>
+        <button id="resume" type="button" hidden>Провери отново</button>
+        <button id="pick" type="button">Избери видео файл</button>
+      </div>
+      <div id="latest" class="latest" hidden>
+        <div class="latest-text">
+          <b>Последно изтеглено видео</b>
+          <span id="latest-name"></span>
+          <span id="latest-meta" class="hint"></span>
+        </div>
+        <button id="latest-attach" class="primary" type="button">Прикачи</button>
+      </div>
+      <div id="latest-access" class="latest warning-box" hidden>
+        <p>За да се прикачва изтегленото видео с едно натискане, Chrome трябва да разреши на разширението да
+          чете файлове: в страницата на разширението включете <b>„Разрешаване на достъп до URL адреси на файлове“</b>
+          (Allow access to file URLs), после опитайте отново. Дотогава пуснете файла с мишката.</p>
+        <button id="open-extension" type="button">Отвори страницата на разширението</button>
+      </div>
+      <p id="note" role="status"></p>
+
+      <div id="review" hidden>
+        <h2>Сравнете видеото със снимката</h2>
+        <ul class="checks">
+          <li>Цветът е същият</li>
+          <li>Шарката и платът са същите</li>
+          <li>Кройката, дължината и стойката са същите</li>
+          <li>Логото, копчетата и детайлите са същите</li>
+          <li>Лицето изглежда естествено и непроменено</li>
+          <li>Ръцете изглеждат естествено</li>
+        </ul>
+        <div class="row">
+          <button id="approve" class="primary" type="button">Одобри</button>
+          <button id="regenerate" type="button">Отвори AI Studio отново</button>
+          <button id="reject" type="button">Откажи</button>
+        </div>
+        <p class="hint" id="regenerate-hint">Отваря AI Studio отново за ново видео. Това видео остава тук, докато не бъде одобрено или отказано.</p>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="video.js"></script>
+</body>
+</html>

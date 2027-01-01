@@ -1,17 +1,78 @@
 {
   "manifest_version": 3,
   "name": "Indigo's Dashboard",
-  "version": "1.0.0",
-  "description": "Puts an order's receipt and its Speedy label on one sheet, from a button on the order page.",
+  "version": "1.1.0",
+  "description": "Puts an order's receipt and its Speedy label on one sheet, and makes product videos from the shop's photos with Google AI Studio or the Google API.",
   "minimum_chrome_version": "116",
-  "permissions": ["tabs", "scripting", "downloads", "webRequest", "debugger", "offscreen"],
-  "host_permissions": ["https://indigo.bg/*", "https://*.indigo.bg/*"],
-  "background": { "service_worker": "background.js", "type": "module" },
+  "permissions": [
+    "tabs",
+    "scripting",
+    "downloads",
+    "webRequest",
+    "debugger",
+    "offscreen",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://indigo.bg/*",
+    "https://*.indigo.bg/*",
+    "https://generativelanguage.googleapis.com/*",
+    "https://aistudio.google.com/*",
+    "file:///*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Indigo's Dashboard",
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png",
+      "48": "icons/48.png",
+      "128": "icons/128.png"
+    }
+  },
+  "options_page": "settings.html",
   "content_scripts": [
     {
-      "matches": ["https://*.indigo.bg/indadm/sales/order/view/*"],
-      "js": ["order-page.js"],
-      "css": ["order-page.css"]
+      "matches": [
+        "https://*.indigo.bg/indadm/sales/order/view/*"
+      ],
+      "js": [
+        "order-page.js"
+      ],
+      "css": [
+        "order-page.css"
+      ]
+    },
+    {
+      "matches": [
+        "https://indigo.bg/*",
+        "https://www.indigo.bg/*"
+      ],
+      "exclude_matches": [
+        "https://indigo.bg/indadm/*",
+        "https://www.indigo.bg/indadm/*"
+      ],
+      "js": [
+        "src/product.js",
+        "product-page.js"
+      ],
+      "css": [
+        "product-page.css"
+      ]
+    },
+    {
+      "matches": [
+        "https://aistudio.google.com/*"
+      ],
+      "js": [
+        "ai-studio.js"
+      ],
+      "css": [
+        "ai-studio.css"
+      ]
     }
   ],
   "icons": {

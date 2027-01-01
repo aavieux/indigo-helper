@@ -1,5 +1,6 @@
 // Shows the merged file of one order. Nothing is saved until Download is pressed.
-import { FILE_NAME, ROOT_FOLDER } from './src/config.js';
+import { FILE_NAME } from './src/config.js';
+import { loadMergeSettings } from './src/merge-settings.js';
 import { isPdf, saveToOrderFolder } from './src/browser.js';
 import { getFile, getOrder } from './src/store.js';
 
@@ -16,12 +17,12 @@ function print() {
     $('sheet').contentWindow.focus();
     $('sheet').contentWindow.print();
   } catch {
-    say('Click the document and press Ctrl+P to print it.', true);
+    say('Щракнете върху документа и натиснете Ctrl+P, за да го отпечатате.', true);
   }
 }
 
-document.title = `Order ${id}`;
-$('title').textContent = `Order ${id}`;
+document.title = `Поръчка ${id}`;
+$('title').textContent = `Поръчка ${id}`;
 
 // Read once, so that what is downloaded is always what is shown.
 const bytes = await getFile(id, 'combined');
@@ -48,8 +49,9 @@ if (isPdf(bytes)) {
   $('download').addEventListener('click', async () => {
     $('download').disabled = true;
     try {
-      await saveToOrderFolder(id, bytes);
-      say(`Saved in Downloads: ${ROOT_FOLDER}/${id}/${FILE_NAME}`);
+      const { folder } = await loadMergeSettings();
+      await saveToOrderFolder(id, bytes, folder);
+      say(`Запазено в Изтегляния: ${folder}/${id}/${FILE_NAME}`);
     } catch (error) {
       say(error.message, true);
     } finally {
@@ -57,5 +59,5 @@ if (isPdf(bytes)) {
     }
   });
 } else {
-  say('There is no merged file for this order any more. Press Download merged on the order page again.', true);
+  say('Вече няма обединен файл за тази поръчка. Натиснете отново „Изтегли обединено“ на страницата на поръчката.', true);
 }

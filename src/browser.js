@@ -1,6 +1,6 @@
 // Tab handling, PDF capture and saving to disk.
 import { armCapture, interceptPrint, printPage, readCapture, showDocument } from './page-scripts.js';
-import { FILE_NAME, ROOT_FOLDER } from './config.js';
+import { FILE_NAME, ROOT_FOLDER, VIDEO_FOLDER } from './config.js';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -29,7 +29,7 @@ export async function pollPage(tabId, read, accept, timeout) {
   while (Date.now() < deadline) {
     await sleep(350);
     const tab = await chrome.tabs.get(tabId).catch(() => null);
-    if (!tab) throw new Error('The tab was closed before it finished.');
+    if (!tab) throw new Error('Разделът беше затворен, преди да приключи.');
     if (tab.status !== 'complete') continue;
     const state = await read().catch(() => null);
     if (!state) continue;
@@ -48,8 +48,8 @@ const bytesFrom = (base64) => Uint8Array.from(atob(base64), (c) => c.charCodeAt(
 /** Saves the page shown in the tab as a PDF, as Chrome's "Save as PDF" does. */
 async function pageToPdf(tabId, orderId, requireOrder) {
   const page = await run(tabId, printPage, orderId);
-  if (page.login) throw new Error('The Print button led to a sign-in page.');
-  if (requireOrder && !page.mentionsOrder) throw new Error(`The Print button opened a page that does not mention order ${orderId}.`);
+  if (page.login) throw new Error('Бутонът Print отведе до страница за вход.');
+  if (requireOrder && !page.mentionsOrder) throw new Error(`Бутонът Print отвори страница, в която няма поръчка ${orderId}.`);
   const { data } = await chrome.debugger.sendCommand({ tabId }, 'Page.printToPDF', {
     printBackground: true, preferCSSPageSize: true, paperWidth: 8.27, paperHeight: 11.69,
   });
@@ -100,9 +100,9 @@ export async function capturePdf(tabId, orderId, press, { onWaiting, pdfOnly }) 
       .then(async (response) => {
         const body = new Uint8Array(await response.arrayBuffer());
         if (isPdf(body)) bytes ??= body;
-        else problem = `The site offered a file that is not a PDF (${type || 'unknown type'}).`;
+        else problem = `Сайтът даде файл, който не е PDF (${type || 'неизвестен вид'}).`;
       })
-      .catch((error) => { problem = `Downloading the PDF failed: ${error.message}`; });
+      .catch((error) => { problem = `Изтеглянето на PDF не успя: ${error.message}`; });
   };
   const onDownload = (item) => { if (item.byExtensionId !== chrome.runtime.id) ownDownloads.push(item); };
 
@@ -130,7 +130,7 @@ export async function capturePdf(tabId, orderId, press, { onWaiting, pdfOnly }) 
     while (!bytes) {
       await sleep(250);
       const tab = await chrome.tabs.get(tabId).catch(() => null);
-      if (!tab) throw new Error('The tab was closed before the PDF arrived.');
+      if (!tab) throw new Error('Разделът беше затворен, преди да пристигне PDF.');
       const page = await run(tabId, readCapture).catch(() => null); // fails once the tab shows the PDF itself
       if (page?.blobUrls) {
         blobUrls = page.blobUrls;
@@ -147,15 +147,15 @@ export async function capturePdf(tabId, orderId, press, { onWaiting, pdfOnly }) 
       const quiet = tab.status === 'complete' && idle && !pdfUrls.size && Date.now() - lastActivity > 1500 && elapsed > 1500;
       if (quiet && page?.popup && !page.print && !page.openedUrl) {
         const { title, buttons } = page.popup;
-        throw new Error(`The site opened a pop-up${title ? ` “${title}”` : ''}, which was left untouched. Its buttons: ${buttons.join(', ') || 'none'}.`);
+        throw new Error(`Сайтът отвори прозорец${title ? ` „${title}“` : ''}, който не беше пипан. Бутоните му: ${buttons.join(', ') || 'няма'}.`);
       }
       if (quiet && pdfOnly && elapsed > 8000) {
         // The address without Magento's secret key, to tell what the button led to.
         const opened = page?.openedUrl ?? (openedPage ? tab.url : null);
         const path = opened && new URL(opened).pathname.replace(/\/key\/.*/, '');
         throw new Error(path
-          ? `Shipping Label did not give a PDF. It opened ${path}${failedStatus ? `, error ${failedStatus}` : ''}. Check that the order has a Speedy waybill.`
-          : `Pressing Shipping Label gave no document${failedStatus ? ` (error ${failedStatus})` : ''}. Try again.`);
+          ? `Shipping Label не даде PDF. Отвори ${path}${failedStatus ? `, грешка ${failedStatus}` : ''}. Проверете дали поръчката има товарителница на Speedy.`
+          : `Shipping Label не даде документ${failedStatus ? ` (грешка ${failedStatus})` : ''}. Опитайте отново.`);
       }
       if (quiet && page && !pdfOnly) {
         const { print, openedUrl } = page;
@@ -179,7 +179,7 @@ export async function capturePdf(tabId, orderId, press, { onWaiting, pdfOnly }) 
         await chrome.tabs.update(tabId, { active: true });
         onWaiting();
       }
-      if (!bytes && elapsed > 90000) throw new Error('No document arrived after pressing Print.');
+      if (!bytes && elapsed > 90000) throw new Error('След натискане на Print не пристигна документ.');
     }
     return bytes;
   } finally {
@@ -224,22 +224,69 @@ export async function combineInHiddenPage(orderId) {
 }
 
 /** Saves the merged file to its order folder in Downloads, replacing an older copy. Not available in the service worker. */
-export async function saveToOrderFolder(orderId, bytes) {
+export async function saveToOrderFolder(orderId, bytes, folder = ROOT_FOLDER) {
   const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
   try {
     const id = await chrome.downloads.download({
       url,
-      filename: `${ROOT_FOLDER}/${orderId}/${FILE_NAME}`,
+      filename: `${folder}/${orderId}/${FILE_NAME}`,
       conflictAction: 'overwrite',
       saveAs: false,
     });
     for (;;) {
       const [item] = await chrome.downloads.search({ id });
-      if (!item || item.state === 'interrupted') throw new Error(`${FILE_NAME} could not be saved to Downloads (${item?.error ?? 'removed'}).`);
+      if (!item || item.state === 'interrupted') throw new Error(`${FILE_NAME} не можа да се запази в Изтегляния (${item?.error ?? 'премахнат'}).`);
       if (item.state === 'complete') return;
       await sleep(100);
     }
   } finally {
     URL.revokeObjectURL(url);
   }
+}
+
+/** The Downloads path of the n-th approved video of a product on a day: Indigo Videos/<SKU>/<SKU>-<date>-<n>.<extension> */
+export function videoPath(sku, date, number, extension = 'mp4', folder = VIDEO_FOLDER) {
+  const safe = String(sku).replace(/[\\/:*?"<>|\s]+/g, '_'); // characters Windows does not allow in names
+  const day = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  return `${folder}/${safe}/${safe}-${day}-${number}.${extension}`;
+}
+
+/** Saves an approved video to Downloads and waits until it is really written. Not available in the service worker. */
+export async function saveVideo(path, blob) {
+  const url = URL.createObjectURL(blob);
+  try {
+    const id = await chrome.downloads.download({ url, filename: path, conflictAction: 'uniquify', saveAs: false });
+    for (;;) {
+      const [item] = await chrome.downloads.search({ id });
+      if (!item || item.state === 'interrupted') throw new Error(`Видеото не можа да се запази в Изтегляния (${item?.error ?? 'премахнато'}).`);
+      if (item.state === 'complete') return item.filename;
+      await sleep(100);
+    }
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+/**
+ * The file:// address of a file on this computer, from the path Chrome gives for a download.
+ * Works for Windows paths (C:\Users\…\video.mp4) and Mac/Linux paths (/Users/…/video.mp4),
+ * with spaces, Cyrillic, # and ? in names.
+ */
+export function fileUrl(path) {
+  const parts = String(path).replace(/\\/g, '/').split('/');
+  const drive = /^[A-Za-z]:$/.test(parts[0]) ? parts.shift() : null;
+  const encoded = parts.map((part) => encodeURIComponent(part)).join('/');
+  return drive ? `file:///${drive}/${encoded}` : `file://${encoded}`;
+}
+
+/** Reads a file on this computer. Needs "Allow access to file URLs" for the extension. Not available in the service worker. */
+export function readLocalFile(path) {
+  return new Promise((resolve, reject) => {
+    const request = new XMLHttpRequest(); // fetch() does not support file:// addresses
+    request.open('GET', fileUrl(path));
+    request.responseType = 'blob';
+    request.onload = () => (request.response?.size ? resolve(request.response) : reject(new Error('Файлът е празен или не може да се прочете.')));
+    request.onerror = () => reject(new Error('Файлът не може да се прочете. Може да е преместен или изтрит.'));
+    request.send();
+  });
 }

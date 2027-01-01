@@ -12,24 +12,24 @@ async function orderReady(tabId, order, buttons) {
   let openedAt = 0;
   const ready = await pollPage(tabId, () => actOnOrder(tabId, order, 'read', buttons[0]), (state) => {
     seen = state;
-    if (state.page === 'login') throw new Error('You are not signed in to the Indigo admin. Sign in, then try again.');
-    if (state.page === 'elsewhere') throw new Error('The order link has expired. Refresh this page and try again.');
+    if (state.page === 'login') throw new Error('Не сте влезли в админ панела на Indigo. Влезте и опитайте отново.');
+    if (state.page === 'elsewhere') throw new Error('Връзката към поръчката е изтекла. Презаредете страницата и опитайте отново.');
     if (state.page === 'other-status') {
-      throw new Error(`The order status is now “${state.status}”, not “${PAGE_TEXT.orderStatus}”. Nothing was fetched.`);
+      throw new Error(`Статусът на поръчката вече е „${state.status}“, а не „${PAGE_TEXT.orderStatus}“. Нищо не беше взето.`);
     }
     if (state.starting) return undefined; // the button does not work yet
     if (state.found) return state;
     openedAt ||= Date.now();
     return Date.now() - openedAt > 4000 ? state : undefined; // the header may still be filling
   }, 25000);
-  if (seen?.page === 'other-order') throw new Error(`The opened page is not for order ${order.id}.`);
-  if (!ready) throw new Error('The order page did not load.');
+  if (seen?.page === 'other-order') throw new Error(`Отворената страница не е за поръчка ${order.id}.`);
+  if (!ready) throw new Error('Страницата на поръчката не се зареди.');
   if (!ready.found) {
-    throw new Error(`Nothing was downloaded: no single button named “${ready.missing.join('” and “')}”. Buttons seen: ${ready.seen.join(', ')}.`);
+    throw new Error(`Нищо не беше изтеглено: няма точно един бутон „${ready.missing.join('“ и „')}“. Видени бутони: ${ready.seen.join(', ')}.`);
   }
   for (const button of buttons) {
     const { creates } = await actOnOrder(tabId, order, 'read', button);
-    if (creates) throw new Error('Not pressed: this button would create something instead of only downloading it.');
+    if (creates) throw new Error('Не е натиснат: този бутон би създал нещо, вместо само да изтегли.');
   }
 }
 
@@ -54,11 +54,11 @@ export function fetchBothDocuments(order, onWaiting) {
       await orderReady(tabId, order, ['printLabels']);
       const again = await run(tabId, orderDetails) ?? null;
       if (JSON.stringify(again) !== JSON.stringify(details)) {
-        throw new Error('The order was edited while its documents were being fetched. Try again.');
+        throw new Error('Поръчката беше променена, докато документите ѝ се взимаха. Опитайте отново.');
       }
     }
     const print = await capture(tabId, 'printLabels', false);
-    if (sameBytes(print, label)) throw new Error('Print and Shipping Label gave the same file, so nothing was merged. Try again.');
+    if (sameBytes(print, label)) throw new Error('Print и Shipping Label дадоха един и същ файл, затова нищо не е обединено. Опитайте отново.');
     return { details, print, label };
   });
 }

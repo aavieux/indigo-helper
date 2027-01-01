@@ -10,8 +10,8 @@ async function open(bytes, name) {
     return await PDFDocument.load(bytes);
   } catch (error) {
     throw new Error(/encrypted/i.test(error.message)
-      ? `${name} is password protected and cannot be combined.`
-      : `${name} could not be read as a PDF.`);
+      ? `${name} е защитен с парола и не може да се обедини.`
+      : `${name} не може да се прочете като PDF.`);
   }
 }
 
@@ -86,7 +86,7 @@ async function croppedPages(output, bytes, name) {
       height: sideways ? width : height,
     });
   }
-  if (!cropped.length) throw new Error(`${name} is empty.`);
+  if (!cropped.length) throw new Error(`${name} е празен.`);
   return cropped;
 }
 
@@ -110,8 +110,8 @@ function draw(sheet, { content, turn, width, height }, x, top, scale) {
  */
 export async function combineDocuments(doc1, doc2) {
   const output = await PDFDocument.create();
-  const left = await croppedPages(output, doc2, 'Document 2');
-  const right = await croppedPages(output, doc1, 'Document 1');
+  const left = await croppedPages(output, doc2, 'Документ 2');
+  const right = await croppedPages(output, doc1, 'Документ 1');
   for (let i = 0; i < Math.max(left.length, right.length); i += 1) {
     const parts = [left[i], right[i]].filter(Boolean);
     const gaps = GAP * (parts.length - 1);
