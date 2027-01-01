@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8">
+  <title>Indigo's Dashboard · Настройки</title>
+  <link rel="icon" href="icons/48.png">
+  <link rel="stylesheet" href="video.css">
+</head>
+<body class="page">
+  <header>
+    <img src="icons/logo.png" alt="Indigo Fashion" width="40" height="40">
+    <div class="title"><h1>Indigo's Dashboard</h1><p class="hint" id="version"></p></div>
+  </header>
+  <nav class="tabs" role="tablist">
+    <a role="tab" href="#merge" id="tab-merge">Обединяване на поръчки</a>
+    <a role="tab" href="#video" id="tab-video">Видео от снимка</a>
+    <a role="tab" href="#about" id="tab-about">За разширението</a>
+  </nav>
+
+  <main class="settings">
+    <!-- ---------- Обединяване на поръчки ---------- -->
+    <div class="panel-tab" id="panel-merge" role="tabpanel" aria-labelledby="tab-merge" hidden>
+      <section>
+        <h2>Папка в Изтегляния</h2>
+        <p class="hint">Обединените файлове се запазват тук, всяка поръчка в своя подпапка.</p>
+        <input id="merge-folder" type="text" spellcheck="false">
+        <p class="hint" id="merge-path"></p>
+      </section>
+      <section>
+        <h2>Пазене на копията</h2>
+        <p class="hint">Разширението пази свои копия на документите на поръчка толкова дни след последното им взимане.
+          Файловете в Изтегляния никога не се трият.</p>
+        <label>Дни <input id="merge-days" type="number" min="1" max="365" step="1"></label>
+      </section>
+      <div class="row">
+        <button id="merge-save" class="primary" type="button">Запази</button>
+        <p id="merge-note" role="status"></p>
+      </div>
+    </div>
+
+    <!-- ---------- Видео от снимка ---------- -->
+    <div class="panel-tab" id="panel-video" role="tabpanel" aria-labelledby="tab-video" hidden>
+      <section>
+        <h2>Как се правят видеата</h2>
+        <label class="choice"><input type="radio" name="mode" value="web">
+          <span><b>В Google AI Studio</b>, без ключ. „Направи видео“ отваря AI Studio с основния промпт и снимката.
+            Там натискате Run, изтегляте видеото и го пускате в полето за видео.</span></label>
+        <label class="choice"><input type="radio" name="mode" value="api">
+          <span><b>Автоматично с API ключ на Google</b>. Разширението само прави видеото, като първо показва цената.
+            Нужен е ключ от проект с включено плащане.</span></label>
+      </section>
+
+      <section>
+        <h2>Основен промпт</h2>
+        <p class="hint">Използва се за всяко видео. Във видео раздела може да се смени само за едно видео.</p>
+        <textarea id="prompt" rows="7"></textarea>
+      </section>
+
+      <section>
+        <h2>Папка в Изтегляния</h2>
+        <p class="hint">Одобрените видеа се запазват тук, всеки продукт (SKU) в своя подпапка.</p>
+        <input id="video-folder" type="text" spellcheck="false">
+      </section>
+
+      <div id="api-settings" hidden>
+        <section>
+          <h2>Ключ на Google</h2>
+          <p class="hint">Използвайте ключ само за това, в отделен проект на Google, с таван на разходите в Google
+            AI Studio. Пази се само в този браузър и само страниците на разширението могат да го четат.</p>
+          <div class="row">
+            <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="Поставете API ключа">
+            <button id="show" type="button">Покажи</button>
+          </div>
+          <div class="row">
+            <button id="test" type="button">Провери ключа</button>
+            <button id="remove" type="button">Премахни ключа</button>
+            <p id="key-note" role="status"></p>
+          </div>
+          <p class="hint">Проверката не прави видео и е безплатна. Тя пита Google кои видео модели може да ползва
+            ключът; само те могат да се изберат долу. Нов ключ се проверява и при запазване.</p>
+        </section>
+        <section>
+          <h2>По подразбиране</h2>
+          <div class="grid">
+            <label>Модел <select id="model"></select></label>
+            <label>Формат <select id="ratio"></select></label>
+            <label><span>Секунди <span id="range"></span></span><input id="seconds" type="number" step="1"></label>
+            <label>Качество <select id="resolution"></select></label>
+          </div>
+          <p class="hint" id="model-note"></p>
+        </section>
+        <section>
+          <h2>Месечен лимит</h2>
+          <label>Щатски долари на календарен месец <input id="limit" type="number" min="0" step="1"></label>
+          <p class="hint" id="spent"></p>
+          <p class="hint">Видео, което би минало лимита, не се изпраща. Сложете същия или по-нисък таван и в Google
+            AI Studio: този лимит брои само видеата, направени от този браузър.</p>
+        </section>
+      </div>
+
+      <div class="row">
+        <button id="save" class="primary" type="button">Запази</button>
+        <p id="note" role="status"></p>
+      </div>
+    </div>
+
+    <!-- ---------- За разширението ---------- -->
+    <div class="panel-tab" id="panel-about" role="tabpanel" aria-labelledby="tab-about" hidden>
+      <section>
+        <p>Indigo's Dashboard е разширение за Chrome за магазина Indigo Fashion. Добавя бутони в сайта и в
+          админ панела, които спестяват ръчна работа.</p>
+      </section>
+      <section>
+        <h2>1. Обединяване на поръчки</h2>
+        <p>В поръчка в админ панела, докато статусът е „Изпълнява се“, бутонът <b>„Изтегли обединено“</b> слага
+          касовата бележка и товарителницата на Speedy на един лист A4, един до друг, готови за печат.</p>
+        <ul>
+          <li>Документите се взимат в момента на натискане, от бутоните Print и Shipping Label.</li>
+          <li>Ако поръчката е променяна, откакто документите са взети за последно, се показва предупреждение.</li>
+          <li>Нищо не се изпраща извън админ панела на Indigo.</li>
+        </ul>
+      </section>
+      <section>
+        <h2>2. Видео от снимка на продукт</h2>
+        <p>На страница на продукт в магазина бутонът <b>„Направи видео“</b> в ъгъла на снимката отваря раздел за
+          видео за показаната в момента снимка.</p>
+        <ul>
+          <li>Отваря Google AI Studio с основния (или собствен) промпт и оригиналната снимка.</li>
+          <li>Готовото видео се пуска в полето за видео, сравнява се със снимката и се одобрява.</li>
+          <li>Одобреното видео се запазва в Изтегляния. Качването в сайта ще бъде добавено, когато видео плейърът бъде свързан.</li>
+          <li>По желание видеото може да се прави автоматично с API ключ на Google.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="settings.js"></script>
+</body>
+</html>

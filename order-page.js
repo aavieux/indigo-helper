@@ -26,7 +26,7 @@
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'action-default scalable indigo-merge'; // Magento's own button style
-    button.textContent = 'Download merged';
+    button.textContent = 'Изтегли обединено';
     const note = document.createElement('p');
     note.className = 'indigo-merge-note';
     note.setAttribute('role', 'status');
@@ -35,19 +35,19 @@
 
     const finish = (text, failed) => {
       button.disabled = false;
-      button.textContent = 'Download merged';
+      button.textContent = 'Изтегли обединено';
       note.textContent = text;
       note.classList.toggle('failed', failed);
     };
     button.addEventListener('click', () => {
       button.disabled = true;
-      button.textContent = 'Starting…';
+      button.textContent = 'Започване…';
       note.textContent = '';
       let port;
       try {
         port = chrome.runtime.connect({ name: 'merge' });
       } catch {
-        finish('The extension was updated. Reload this page.', true);
+        finish('Разширението беше обновено. Презаредете страницата.', true);
         return;
       }
       let ended = false;
@@ -61,7 +61,7 @@
         port.disconnect();
       });
       port.onDisconnect.addListener(() => {
-        if (!ended) finish('The extension stopped before the file was ready. Try again.', true);
+        if (!ended) finish('Разширението спря, преди файлът да е готов. Опитайте отново.', true);
       });
       port.postMessage({ id: orderNumber() });
     });

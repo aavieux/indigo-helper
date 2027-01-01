@@ -108,10 +108,10 @@ export function armCapture(pdfOnly) {
 
   // Questions are never answered on the person's behalf.
   window.confirm = (question) => {
-    state.problem = `The site asked “${question}”. It was not confirmed.`;
+    state.problem = `Сайтът попита „${question}“. Не беше потвърдено.`;
     return false;
   };
-  window.alert = (text) => { state.problem = `The site says: ${text}`; };
+  window.alert = (text) => { state.problem = `Сайтът казва: ${text}`; };
 
   const { fetch: pageFetch } = window;
   const mayBePdf = (type) => /pdf|octet-stream|force-download|x-download/i.test(type ?? '');
@@ -154,9 +154,9 @@ export function armCapture(pdfOnly) {
       asked.openedUrl = new URL(url, location.href).href;
       try {
         const response = await pageFetch(url, { credentials: 'include' });
-        if (!await take(await response.blob(), asked)) asked.problem = `The site answered without a PDF (HTTP ${response.status}).`;
+        if (!await take(await response.blob(), asked)) asked.problem = `Сайтът отговори без PDF (HTTP ${response.status}).`;
       } catch (error) {
-        asked.problem = `The request failed: ${error.message}`;
+        asked.problem = `Заявката не успя: ${error.message}`;
       }
     };
   }
@@ -217,10 +217,10 @@ export function armCapture(pdfOnly) {
     try {
       const response = await pageFetch(url, options);
       if (!await take(await response.blob(), asked)) {
-        asked.problem = `The site answered the print request without a PDF (HTTP ${response.status}).`;
+        asked.problem = `Сайтът отговори на заявката за печат без PDF (HTTP ${response.status}).`;
       }
     } catch (error) {
-      asked.problem = `The print request failed: ${error.message}`;
+      asked.problem = `Заявката за печат не успя: ${error.message}`;
     }
   };
   HTMLFormElement.prototype.submit = function () { sendForm(this, null); };
